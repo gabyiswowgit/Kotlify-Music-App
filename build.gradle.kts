@@ -2,7 +2,7 @@ plugins {
     kotlin("jvm") version "2.4.21"
 }
 
-group = "org.example"
+group = "ie.setu"
 version = "1.0-SNAPSHOT"
 
 repositories {
