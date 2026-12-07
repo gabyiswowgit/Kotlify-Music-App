@@ -44,6 +44,22 @@ class PlaylistService {
         return playlists.size
     }
 
+    fun replaceAll(newPlaylists: List<Playlist>, newPlaylistSongs: List<PlaylistSong>, nextId: Int) {
+        playlists.clear()
+        playlists.addAll(newPlaylists)
+        playlistSongs.clear()
+        playlistSongs.addAll(newPlaylistSongs)
+        lastId = nextId
+    }
+
+    fun getAllPlaylistSongs(): List<PlaylistSong> {
+        return playlistSongs
+    }
+
+    fun nextId(): Int {
+        return lastId
+    }
+
     fun addSongToPlaylist(playlistId: Int, song: Song): Boolean {
         if (findPlaylistById(playlistId) == null) return false
         if (playlistSongs.any { it.playlistId == playlistId && it.songId == song.id }) return false
