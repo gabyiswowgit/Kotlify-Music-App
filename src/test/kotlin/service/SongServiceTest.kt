@@ -68,6 +68,14 @@ class SongServiceTest {
             assertEquals(2001, stored.releaseYear)
             assertEquals(5, stored.rating)
         }
+
+        @Test
+        fun `add song stores the play cost`() {
+            val song = Song(0, "Paid", "Artist", "Album", "Pop", 180, 2001, 5, 250)
+            emptySongService.addSong(song)
+
+            assertEquals(250, emptySongService.getSongs().first().playCostCents)
+        }
     }
 
     @Nested
@@ -217,6 +225,11 @@ class SongServiceTest {
         @Test
         fun `a missing rating is shown as unrated`() {
             assertEquals("Unrated", Song(0, "No rating").ratingFormatted())
+        }
+
+        @Test
+        fun `play cost is shown in cents`() {
+            assertEquals("250 cents", Song(0, "Paid", playCostCents = 250).costFormatted())
         }
     }
 }

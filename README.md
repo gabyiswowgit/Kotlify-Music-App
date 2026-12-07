@@ -7,7 +7,7 @@ There will be a menu for playlists and a menu for songs, and a submenu for filte
 ## Progress
 
 - [x] Song model, song service and songs menu (add, edit, delete, view, list, sort)
-- [ ] Playlists and the many-to-many relationship
+- [x] Playlists and the many-to-many relationship
 - [ ] Search, filter and favourites
 - [ ] Artists, albums and genres
 - [ ] Saving and loading the library
