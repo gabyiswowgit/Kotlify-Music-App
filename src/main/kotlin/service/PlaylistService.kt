@@ -4,8 +4,10 @@ import model.Playlist
 import model.PlaylistSong
 import model.Song
 
+/**
+ * Stores playlists and the songs in them.
+ */
 class PlaylistService {
-
     private val playlists = ArrayList<Playlist>()
     private val playlistSongs = ArrayList<PlaylistSong>()
     private var lastId = 0
@@ -17,15 +19,14 @@ class PlaylistService {
         playlists.add(playlist)
     }
 
-    fun getPlaylists(): List<Playlist> {
-        return playlists
-    }
+    fun getPlaylists(): List<Playlist> = playlists
 
-    fun findPlaylistById(id: Int): Playlist? {
-        return playlists.find { it.id == id }
-    }
+    fun findPlaylistById(id: Int): Playlist? = playlists.find { it.id == id }
 
-    fun updatePlaylist(id: Int, updated: Playlist): Boolean {
+    fun updatePlaylist(
+        id: Int,
+        updated: Playlist,
+    ): Boolean {
         val index = playlists.indexOfFirst { it.id == id }
         if (index != -1) {
             updated.id = id
@@ -40,11 +41,13 @@ class PlaylistService {
         return playlists.removeIf { it.id == id }
     }
 
-    fun numberOfPlaylists(): Int {
-        return playlists.size
-    }
+    fun numberOfPlaylists(): Int = playlists.size
 
-    fun replaceAll(newPlaylists: List<Playlist>, newPlaylistSongs: List<PlaylistSong>, nextId: Int) {
+    fun replaceAll(
+        newPlaylists: List<Playlist>,
+        newPlaylistSongs: List<PlaylistSong>,
+        nextId: Int,
+    ) {
         playlists.clear()
         playlists.addAll(newPlaylists)
         playlistSongs.clear()
@@ -52,15 +55,14 @@ class PlaylistService {
         lastId = nextId
     }
 
-    fun getAllPlaylistSongs(): List<PlaylistSong> {
-        return playlistSongs
-    }
+    fun getAllPlaylistSongs(): List<PlaylistSong> = playlistSongs
 
-    fun nextId(): Int {
-        return lastId
-    }
+    fun nextId(): Int = lastId
 
-    fun addSongToPlaylist(playlistId: Int, song: Song): Boolean {
+    fun addSongToPlaylist(
+        playlistId: Int,
+        song: Song,
+    ): Boolean {
         if (findPlaylistById(playlistId) == null) return false
         if (playlistSongs.any { it.playlistId == playlistId && it.songId == song.id }) return false
         val position = playlistSongs.count { it.playlistId == playlistId } + 1
@@ -68,7 +70,10 @@ class PlaylistService {
         return true
     }
 
-    fun removeSongFromPlaylist(playlistId: Int, songId: Int): Boolean {
+    fun removeSongFromPlaylist(
+        playlistId: Int,
+        songId: Int,
+    ): Boolean {
         val removed = playlistSongs.removeIf { it.playlistId == playlistId && it.songId == songId }
         if (removed) {
             renumber(playlistId)
@@ -84,17 +89,12 @@ class PlaylistService {
         return removed
     }
 
-    fun getPlaylistSongs(playlistId: Int): List<PlaylistSong> {
-        return playlistSongs.filter { it.playlistId == playlistId }.sortedBy { it.position }
-    }
+    fun getPlaylistSongs(playlistId: Int): List<PlaylistSong> =
+        playlistSongs.filter { it.playlistId == playlistId }.sortedBy { it.position }
 
-    fun getPlaylistSongIds(playlistId: Int): List<Int> {
-        return getPlaylistSongs(playlistId).map { it.songId }
-    }
+    fun getPlaylistSongIds(playlistId: Int): List<Int> = getPlaylistSongs(playlistId).map { it.songId }
 
-    fun numberOfSongsInPlaylist(playlistId: Int): Int {
-        return playlistSongs.count { it.playlistId == playlistId }
-    }
+    fun numberOfSongsInPlaylist(playlistId: Int): Int = playlistSongs.count { it.playlistId == playlistId }
 
     private fun renumber(playlistId: Int) {
         getPlaylistSongs(playlistId).forEachIndexed { index, playlistSong ->

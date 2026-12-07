@@ -13,7 +13,10 @@ fun readNextInt(prompt: String = ""): Int {
     }
 }
 
-fun readInt(prompt: String, range: IntRange): Int {
+fun readInt(
+    prompt: String,
+    range: IntRange,
+): Int {
     while (true) {
         print("$prompt (${range.first}-${range.last}): ")
         val value = readln().trim().toIntOrNull()
@@ -35,7 +38,10 @@ fun readString(prompt: String): String {
     }
 }
 
-fun readStringOrKeep(prompt: String, current: String): String {
+fun readStringOrKeep(
+    prompt: String,
+    current: String,
+): String {
     print("$prompt [$current]: ")
     val input = readln().trim()
     return input.ifEmpty { current }

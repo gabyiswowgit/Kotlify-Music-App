@@ -25,8 +25,40 @@ jobs:
       - name: Make the Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Build and test
+      - name: Quality check
+        run: ./gradlew qualityCheck
+
+      - name: Build the fat jar
         run: ./gradlew build
+
+      - name: Generate the documentation
+        run: ./gradlew dokkaGenerate
 
       - name: Project information
         run: ./gradlew projectInfo
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Test report
+          path: build/reports/tests/test
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Code Coverage report
+          path: build/reports/jacoco/test/html
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Jar with Dependencies
+          path: build/libs/*.jar
+
+      - name: Upload documentation
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: KDoc Documentation Site
+          path: build/dokka/html

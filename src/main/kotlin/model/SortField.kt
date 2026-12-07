@@ -1,5 +1,8 @@
 package model
 
+/**
+ * The fields songs can be sorted by.
+ */
 enum class SortField {
     TITLE,
     ARTIST,
@@ -7,5 +10,5 @@ enum class SortField {
     GENRE,
     RELEASE_YEAR,
     RATING,
-    DURATION
+    DURATION,
 }

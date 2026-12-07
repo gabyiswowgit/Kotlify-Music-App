@@ -15,7 +15,6 @@ import service.SongService
 import java.nio.file.Path
 
 class PersistenceTest {
-
     @TempDir
     lateinit var tempDir: Path
 
@@ -30,7 +29,6 @@ class PersistenceTest {
 
     @Nested
     inner class SaveAndLoad {
-
         @Test
         fun `a missing file loads as null`() {
             assertNull(serializer.load())
@@ -38,10 +36,11 @@ class PersistenceTest {
 
         @Test
         fun `saving and loading keeps the songs`() {
-            val songs = listOf(
-                Song(0, "One More Time", "Daft Punk", "Discovery", "Electronic", 320, 2001, 5, 25),
-                Song(1, "Windowlicker", "Aphex Twin", "Windowlicker", "Electronic", 366, 1999, 4, 15)
-            )
+            val songs =
+                listOf(
+                    Song(0, "One More Time", "Daft Punk", "Discovery", "Electronic", 320, 2001, 5, 25),
+                    Song(1, "Windowlicker", "Aphex Twin", "Windowlicker", "Electronic", 366, 1999, 4, 15),
+                )
 
             serializer.save(LibraryData(songs = songs, nextSongId = 2))
             val loaded = serializer.load()
@@ -52,11 +51,12 @@ class PersistenceTest {
 
         @Test
         fun `saving and loading keeps playlists and their songs`() {
-            val data = LibraryData(
-                playlists = listOf(Playlist(0, "Chill", "Relaxing tracks")),
-                playlistSongs = listOf(PlaylistSong(0, 10, 1), PlaylistSong(0, 11, 2)),
-                nextPlaylistId = 1
-            )
+            val data =
+                LibraryData(
+                    playlists = listOf(Playlist(0, "Chill", "Relaxing tracks")),
+                    playlistSongs = listOf(PlaylistSong(0, 10, 1), PlaylistSong(0, 11, 2)),
+                    nextPlaylistId = 1,
+                )
 
             serializer.save(data)
             val loaded = serializer.load()
@@ -84,7 +84,6 @@ class PersistenceTest {
 
     @Nested
     inner class Services {
-
         @Test
         fun `loaded songs keep their ids and the next id continues`() {
             val service = SongService()
@@ -102,7 +101,7 @@ class PersistenceTest {
             service.replaceAll(
                 listOf(Playlist(3, "Chill", "Relax")),
                 listOf(PlaylistSong(3, 7, 1), PlaylistSong(3, 8, 2)),
-                4
+                4,
             )
 
             service.addPlaylist(Playlist(0, "Gym", "Workout"))
