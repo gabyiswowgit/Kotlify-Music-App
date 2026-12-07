@@ -41,6 +41,16 @@ class SongService {
         return songs.size
     }
 
+    fun replaceAll(newSongs: List<Song>, nextId: Int) {
+        songs.clear()
+        songs.addAll(newSongs)
+        lastId = nextId
+    }
+
+    fun nextId(): Int {
+        return lastId
+    }
+
     fun getSongsSorted(field: SortField, ascending: Boolean): List<Song> {
         val comparator: Comparator<Song> = when (field) {
             SortField.TITLE -> compareBy { it.title.lowercase() }

@@ -1,6 +1,8 @@
 import model.Playlist
 import model.Song
 import model.SortField
+import persistence.JsonSerializer
+import persistence.LibraryData
 import service.ArtistService
 import service.PlaylistService
 import service.SongService
@@ -13,13 +15,79 @@ import utils.readRating
 import utils.readString
 import utils.readStringOrKeep
 import utils.readYear
+import java.io.File
 
 val songService = SongService()
 val playlistService = PlaylistService()
 val artistService = ArtistService(songService, playlistService)
+val serializer = JsonSerializer(File("kotlify.json"))
 
 fun main() {
+    if (!loadLibrary()) {
+        return
+    }
     runMenu()
+    saveLibrary()
+}
+
+fun loadLibrary(): Boolean {
+    val data = try {
+        serializer.load()
+    } catch (e: Exception) {
+        println("Could not read ${serializer.file.name}: ${e.message}")
+        return confirm("Continue with an empty library? It will be overwritten when you exit.")
+    }
+    if (data == null) {
+        return true
+    }
+    applyLibrary(data)
+    return true
+}
+
+fun loadLibraryFromMenu() {
+    if (!serializer.file.exists()) {
+        println("No saved library found at ${serializer.file.name}")
+        return
+    }
+    if (!confirm("Replace the current library with the saved one?")) {
+        println("Cancelled")
+        return
+    }
+    val data = try {
+        serializer.load()
+    } catch (e: Exception) {
+        println("Could not read ${serializer.file.name}: ${e.message}")
+        return
+    }
+    if (data == null) {
+        println("No saved library found at ${serializer.file.name}")
+        return
+    }
+    applyLibrary(data)
+}
+
+fun applyLibrary(data: LibraryData) {
+    songService.replaceAll(data.songs, data.nextSongId)
+    playlistService.replaceAll(data.playlists, data.playlistSongs, data.nextPlaylistId)
+    println("Loaded ${data.songs.size} songs and ${data.playlists.size} playlists from ${serializer.file.name}")
+}
+
+fun saveLibrary(quiet: Boolean = false) {
+    val data = LibraryData(
+        songs = songService.getSongs(),
+        playlists = playlistService.getPlaylists(),
+        playlistSongs = playlistService.getAllPlaylistSongs(),
+        nextSongId = songService.nextId(),
+        nextPlaylistId = playlistService.nextId()
+    )
+    try {
+        serializer.save(data)
+        if (!quiet) {
+            println("Library saved to ${serializer.file.name}")
+        }
+    } catch (e: Exception) {
+        println("Could not save the library: ${e.message}")
+    }
 }
 
 fun mainMenu(): Int {
@@ -30,6 +98,8 @@ fun mainMenu(): Int {
             | 1. Songs             |
             | 2. Playlists         |
             | 3. Artists           |
+            | 4. Save library      |
+            | 5. Load library      |
             | 0. Exit              |
         """.trimIndent()
     )
@@ -39,9 +109,20 @@ fun mainMenu(): Int {
 fun runMenu() {
     while (true) {
         when (mainMenu()) {
-            1 -> runSongMenu()
-            2 -> runPlaylistMenu()
-            3 -> runArtistMenu()
+            1 -> {
+                runSongMenu()
+                saveLibrary(quiet = true)
+            }
+            2 -> {
+                runPlaylistMenu()
+                saveLibrary(quiet = true)
+            }
+            3 -> {
+                runArtistMenu()
+                saveLibrary(quiet = true)
+            }
+            4 -> saveLibrary()
+            5 -> loadLibraryFromMenu()
             0 -> {
                 println("Thank you for using Kotlify. Goodbye!")
                 return
