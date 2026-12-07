@@ -31,12 +31,13 @@ fun main() {
 }
 
 fun loadLibrary(): Boolean {
-    val data = try {
-        serializer.load()
-    } catch (e: Exception) {
-        println("Could not read ${serializer.file.name}: ${e.message}")
-        return confirm("Continue with an empty library? It will be overwritten when you exit.")
-    }
+    val data =
+        try {
+            serializer.load()
+        } catch (e: Exception) {
+            println("Could not read ${serializer.file.name}: ${e.message}")
+            return confirm("Continue with an empty library? It will be overwritten when you exit.")
+        }
     if (data == null) {
         return true
     }
@@ -53,12 +54,13 @@ fun loadLibraryFromMenu() {
         println("Cancelled")
         return
     }
-    val data = try {
-        serializer.load()
-    } catch (e: Exception) {
-        println("Could not read ${serializer.file.name}: ${e.message}")
-        return
-    }
+    val data =
+        try {
+            serializer.load()
+        } catch (e: Exception) {
+            println("Could not read ${serializer.file.name}: ${e.message}")
+            return
+        }
     if (data == null) {
         println("No saved library found at ${serializer.file.name}")
         return
@@ -73,13 +75,14 @@ fun applyLibrary(data: LibraryData) {
 }
 
 fun saveLibrary(quiet: Boolean = false) {
-    val data = LibraryData(
-        songs = songService.getSongs(),
-        playlists = playlistService.getPlaylists(),
-        playlistSongs = playlistService.getAllPlaylistSongs(),
-        nextSongId = songService.nextId(),
-        nextPlaylistId = playlistService.nextId()
-    )
+    val data =
+        LibraryData(
+            songs = songService.getSongs(),
+            playlists = playlistService.getPlaylists(),
+            playlistSongs = playlistService.getAllPlaylistSongs(),
+            nextSongId = songService.nextId(),
+            nextPlaylistId = playlistService.nextId(),
+        )
     try {
         serializer.save(data)
         if (!quiet) {
@@ -93,15 +96,15 @@ fun saveLibrary(quiet: Boolean = false) {
 fun mainMenu(): Int {
     print(
         """
-            |-_-_ Kotlify App -_-_ |
-            |
-            | 1. Songs             |
-            | 2. Playlists         |
-            | 3. Artists           |
-            | 4. Save library      |
-            | 5. Load library      |
-            | 0. Exit              |
-        """.trimIndent()
+        |-_-_ Kotlify App -_-_ |
+        |
+        | 1. Songs             |
+        | 2. Playlists         |
+        | 3. Artists           |
+        | 4. Save library      |
+        | 5. Load library      |
+        | 0. Exit              |
+        """.trimIndent(),
     )
     return readNextInt("\nEnter Option: ")
 }
@@ -113,21 +116,33 @@ fun runMenu() {
                 runSongMenu()
                 saveLibrary(quiet = true)
             }
+
             2 -> {
                 runPlaylistMenu()
                 saveLibrary(quiet = true)
             }
+
             3 -> {
                 runArtistMenu()
                 saveLibrary(quiet = true)
             }
-            4 -> saveLibrary()
-            5 -> loadLibraryFromMenu()
+
+            4 -> {
+                saveLibrary()
+            }
+
+            5 -> {
+                loadLibraryFromMenu()
+            }
+
             0 -> {
                 println("Thank you for using Kotlify. Goodbye!")
                 return
             }
-            else -> println("Invalid option")
+
+            else -> {
+                println("Invalid option")
+            }
         }
     }
 }
@@ -135,16 +150,16 @@ fun runMenu() {
 fun songMenu(): Int {
     print(
         """
-            |                       |
-            |_-_- SONGS _-_-        |
-            |1. Add song            |
-            |2. Edit song           |
-            |3. Delete song         |
-            |4. View song details   |
-            |5. List all songs      |
-            |6. Sort songs          |
-            |0. Back                |
-        """.trimIndent()
+        |                       |
+        |_-_- SONGS _-_-        |
+        |1. Add song            |
+        |2. Edit song           |
+        |3. Delete song         |
+        |4. View song details   |
+        |5. List all songs      |
+        |6. Sort songs          |
+        |0. Back                |
+        """.trimIndent(),
     )
     return readNextInt("\nEnter Option: ")
 }
@@ -166,16 +181,17 @@ fun runSongMenu() {
 
 fun addSong() {
     println("-_-_ Add Song -_-_")
-    val song = Song(
-        title = readString("Title"),
-        artist = readString("Artist"),
-        album = readString("Album"),
-        genre = readString("Genre"),
-        durationSeconds = readDuration(),
-        releaseYear = readYear(),
-        rating = readRating() ?: 0,
-        playCostCents = readCostCents()
-    )
+    val song =
+        Song(
+            title = readString("Title"),
+            artist = readString("Artist"),
+            album = readString("Album"),
+            genre = readString("Genre"),
+            durationSeconds = readDuration(),
+            releaseYear = readYear(),
+            rating = readRating() ?: 0,
+            playCostCents = readCostCents(),
+        )
     songService.addSong(song)
     println("Added: ${song.title} by ${song.artist} (ID: ${song.id}).")
 }
@@ -183,16 +199,17 @@ fun addSong() {
 fun editSong() {
     val song = pickSong("edit") ?: return
     println("-_-_ Editing '${song.title}' (press Enter to keep a value) _-_-")
-    val updated = Song(
-        title = readStringOrKeep("Title", song.title),
-        artist = readStringOrKeep("Artist", song.artist),
-        album = readStringOrKeep("Album", song.album),
-        genre = readStringOrKeep("Genre", song.genre),
-        durationSeconds = readDuration(song.durationSeconds),
-        releaseYear = readYear(song.releaseYear),
-        rating = readRating(song.rating) ?: song.rating,
-        playCostCents = readCostCents(song.playCostCents)
-    )
+    val updated =
+        Song(
+            title = readStringOrKeep("Title", song.title),
+            artist = readStringOrKeep("Artist", song.artist),
+            album = readStringOrKeep("Album", song.album),
+            genre = readStringOrKeep("Genre", song.genre),
+            durationSeconds = readDuration(song.durationSeconds),
+            releaseYear = readYear(song.releaseYear),
+            rating = readRating(song.rating) ?: song.rating,
+            playCostCents = readCostCents(song.playCostCents),
+        )
     if (songService.updateSong(song.id, updated)) {
         println("Song updated")
     } else {
@@ -226,23 +243,23 @@ fun viewSong() {
             | Released: ${song.releaseYear}
             | Rating:   ${song.ratingFormatted()}
             | Cost:     ${song.costFormatted()}
-        """.trimMargin()
+        """.trimMargin(),
     )
 }
 
 fun sortSongs() {
     println(
         """
-            |_-_- Sort by _-_- |
-            | 1. Title         |
-            | 2. Artist        |
-            | 3. Album         |
-            | 4. Genre         |
-            | 5. Release Year  |
-            | 6. Rating        |
-            | 7. Duration      |
-            | 0. Back          |
-        """.trimIndent()
+        |_-_- Sort by _-_- |
+        | 1. Title         |
+        | 2. Artist        |
+        | 3. Album         |
+        | 4. Genre         |
+        | 5. Release Year  |
+        | 6. Rating        |
+        | 7. Duration      |
+        | 0. Back          |
+        """.trimIndent(),
     )
     val choice = readNextInt("Enter Option: ")
     if (choice == 0) return
@@ -277,8 +294,16 @@ fun printTable(songs: List<Song>) {
     }
     println(
         "%-4s %-24s %-18s %-18s %-10s %-6s %-5s %-7s %s".format(
-            "ID", "Title", "Artist", "Album", "Genre", "Length", "Year", "Cost(c)", "Rating"
-        )
+            "ID",
+            "Title",
+            "Artist",
+            "Album",
+            "Genre",
+            "Length",
+            "Year",
+            "Cost(c)",
+            "Rating",
+        ),
     )
     println("-".repeat(108))
     songs.forEach {
@@ -292,8 +317,8 @@ fun printTable(songs: List<Song>) {
                 it.durationFormatted(),
                 it.releaseYear,
                 it.playCostCents,
-                it.ratingFormatted()
-            )
+                it.ratingFormatted(),
+            ),
         )
     }
 }
@@ -301,17 +326,17 @@ fun printTable(songs: List<Song>) {
 fun playlistMenu(): Int {
     print(
         """
-            |                        |
-            |_-_- PLAYLISTS _-_-      |
-            |1. Add playlist         |
-            |2. Edit playlist        |
-            |3. Delete playlist      |
-            |4. View playlist        |
-            |5. List all playlists   |
-            |6. Add song to playlist |
-            |7. Remove song          |
-            |0. Back                 |
-        """.trimIndent()
+        |                        |
+        |_-_- PLAYLISTS _-_-      |
+        |1. Add playlist         |
+        |2. Edit playlist        |
+        |3. Delete playlist      |
+        |4. View playlist        |
+        |5. List all playlists   |
+        |6. Add song to playlist |
+        |7. Remove song          |
+        |0. Back                 |
+        """.trimIndent(),
     )
     return readNextInt("\nEnter Option: ")
 }
@@ -334,10 +359,11 @@ fun runPlaylistMenu() {
 
 fun addPlaylist() {
     println("-_-_ Add Playlist -_-_")
-    val playlist = Playlist(
-        name = readString("Name"),
-        description = readString("Description")
-    )
+    val playlist =
+        Playlist(
+            name = readString("Name"),
+            description = readString("Description"),
+        )
     playlistService.addPlaylist(playlist)
     println("Added: ${playlist.name} (ID: ${playlist.id}).")
 }
@@ -345,10 +371,11 @@ fun addPlaylist() {
 fun editPlaylist() {
     val playlist = pickPlaylist("edit") ?: return
     println("-_-_ Editing '${playlist.name}' (press Enter to keep a value) _-_-")
-    val updated = Playlist(
-        name = readStringOrKeep("Name", playlist.name),
-        description = readStringOrKeep("Description", playlist.description)
-    )
+    val updated =
+        Playlist(
+            name = readStringOrKeep("Name", playlist.name),
+            description = readStringOrKeep("Description", playlist.description),
+        )
     if (playlistService.updatePlaylist(playlist.id, updated)) {
         println("Playlist updated")
     } else {
@@ -378,7 +405,7 @@ fun viewPlaylist() {
             | Description: ${playlist.description}
             | Tracks:      ${songs.size}
             | Total time:  ${formatTotalDuration(songs.sumOf { it.durationSeconds })}
-        """.trimMargin()
+        """.trimMargin(),
     )
     printTable(songs)
 }
@@ -424,9 +451,10 @@ fun pickPlaylist(action: String): Playlist? {
     return playlist
 }
 
-fun songsInPlaylist(playlistId: Int): List<Song> {
-    return playlistService.getPlaylistSongIds(playlistId).mapNotNull { songService.findSongById(it) }
-}
+fun songsInPlaylist(playlistId: Int): List<Song> =
+    playlistService.getPlaylistSongIds(playlistId).mapNotNull {
+        songService.findSongById(it)
+    }
 
 fun printPlaylistTable(playlists: List<Playlist>) {
     if (playlists.isEmpty()) {
@@ -443,8 +471,8 @@ fun printPlaylistTable(playlists: List<Playlist>) {
                 it.name.take(21),
                 it.description.take(29),
                 songs.size,
-                formatTotalDuration(songs.sumOf { song -> song.durationSeconds })
-            )
+                formatTotalDuration(songs.sumOf { song -> song.durationSeconds }),
+            ),
         )
     }
 }
@@ -453,20 +481,23 @@ fun formatTotalDuration(seconds: Int): String {
     val hours = seconds / 3600
     val minutes = (seconds % 3600) / 60
     val secs = seconds % 60
-    return if (hours > 0) "%d:%02d:%02d".format(hours, minutes, secs)
-    else "%d:%02d".format(minutes, secs)
+    return if (hours > 0) {
+        "%d:%02d:%02d".format(hours, minutes, secs)
+    } else {
+        "%d:%02d".format(minutes, secs)
+    }
 }
 
 fun artistMenu(): Int {
     print(
         """
-            |                        |
-            |_-_- ARTISTS _-_-        |
-            |1. List artists          |
-            |2. View artist earnings  |
-            |3. View playlist earnings|
-            |0. Back                  |
-        """.trimIndent()
+        |                        |
+        |_-_- ARTISTS _-_-        |
+        |1. List artists          |
+        |2. View artist earnings  |
+        |3. View playlist earnings|
+        |0. Back                  |
+        """.trimIndent(),
     )
     return readNextInt("\nEnter Option: ")
 }
@@ -512,7 +543,7 @@ fun viewArtistEarnings() {
             | Artist: $artist
             | Songs:  ${songs.size}
             | Total:  ${formatEarnings(artistService.totalEarningsForArtist(artist))}
-        """.trimMargin()
+        """.trimMargin(),
     )
     println("%-4s %-24s %-8s %-12s %s".format("ID", "Title", "Cost(c)", "Playlists", "Earned(c)"))
     println("-".repeat(72))
@@ -523,8 +554,8 @@ fun viewArtistEarnings() {
                 song.title.take(23),
                 song.playCostCents,
                 artistService.playlistCountForSong(song.id),
-                artistService.earningsForSong(song.id)
-            )
+                artistService.earningsForSong(song.id),
+            ),
         )
     }
 }
@@ -539,7 +570,7 @@ fun viewPlaylistEarnings() {
             | Playlist: ${playlist.name}
             | Tracks:   ${songs.size}
             | Total:    ${formatEarnings(artistService.earningsForPlaylist(playlist.id))}
-        """.trimMargin()
+        """.trimMargin(),
     )
     if (songs.isEmpty()) return
     val counts = artistService.songCountByArtistForPlaylist(playlist.id)

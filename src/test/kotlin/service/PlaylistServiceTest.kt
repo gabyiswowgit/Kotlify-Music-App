@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 class PlaylistServiceTest {
-
     private lateinit var emptyPlaylistService: PlaylistService
     private lateinit var populatedPlaylistService: PlaylistService
     private lateinit var playlist1: Playlist
@@ -38,7 +37,6 @@ class PlaylistServiceTest {
 
     @Nested
     inner class AddPlaylists {
-
         @Test
         fun `add playlist to an empty service increases size correctly`() {
             assertEquals(0, emptyPlaylistService.numberOfPlaylists())
@@ -71,7 +69,6 @@ class PlaylistServiceTest {
 
     @Nested
     inner class GetPlaylists {
-
         @Test
         fun `getPlaylists returns an empty list when the service is empty`() {
             assertTrue(emptyPlaylistService.getPlaylists().isEmpty())
@@ -95,7 +92,6 @@ class PlaylistServiceTest {
 
     @Nested
     inner class UpdatePlaylists {
-
         @Test
         fun `updating an existing playlist returns true`() {
             assertTrue(populatedPlaylistService.updatePlaylist(1, Playlist(0, "Updated", "Updated")))
@@ -131,7 +127,6 @@ class PlaylistServiceTest {
 
     @Nested
     inner class DeletePlaylists {
-
         @Test
         fun `deleting an existing playlist returns true`() {
             assertTrue(populatedPlaylistService.deletePlaylist(1))
@@ -174,7 +169,6 @@ class PlaylistServiceTest {
 
     @Nested
     inner class AddSongsToPlaylists {
-
         @Test
         fun `adding a song to a playlist returns true`() {
             assertTrue(populatedPlaylistService.addSongToPlaylist(0, song1))
@@ -220,7 +214,6 @@ class PlaylistServiceTest {
 
     @Nested
     inner class RemoveSongsFromPlaylists {
-
         @Test
         fun `removing a song from a playlist returns true`() {
             populatedPlaylistService.addSongToPlaylist(0, song1)

@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 class SongServiceTest {
-
     private lateinit var emptySongService: SongService
     private lateinit var populatedSongService: SongService
     private lateinit var song1: Song
@@ -34,7 +33,6 @@ class SongServiceTest {
 
     @Nested
     inner class AddSongs {
-
         @Test
         fun `add song to an empty service increases size correctly`() {
             assertEquals(0, emptySongService.numberOfSongs())
@@ -80,7 +78,6 @@ class SongServiceTest {
 
     @Nested
     inner class GetSongs {
-
         @Test
         fun `getSongs returns an empty list when the service is empty`() {
             assertTrue(emptySongService.getSongs().isEmpty())
@@ -104,7 +101,6 @@ class SongServiceTest {
 
     @Nested
     inner class UpdateSongs {
-
         @Test
         fun `updating an existing song returns true`() {
             val updated = Song(0, "Updated", "Artist1", "Album1", "Rock", 210, 2000, 4)
@@ -149,7 +145,6 @@ class SongServiceTest {
 
     @Nested
     inner class DeleteSongs {
-
         @Test
         fun `deleting an existing song returns true`() {
             assertTrue(populatedSongService.deleteSong(1))
@@ -182,7 +177,6 @@ class SongServiceTest {
 
     @Nested
     inner class SortingSongs {
-
         @Test
         fun `sort by title ascending`() {
             val sorted = populatedSongService.getSongsSorted(SortField.TITLE, true)
@@ -216,7 +210,6 @@ class SongServiceTest {
 
     @Nested
     inner class Formatting {
-
         @Test
         fun `duration is shown as minutes and seconds`() {
             assertEquals("3:20", song1.durationFormatted())

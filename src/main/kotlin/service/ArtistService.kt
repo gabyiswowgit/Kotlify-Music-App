@@ -2,50 +2,46 @@ package service
 
 import model.Song
 
+/**
+ * Works out what each artist earns from their songs being added to playlists.
+ */
 class ArtistService(
     private val songService: SongService,
-    private val playlistService: PlaylistService
+    private val playlistService: PlaylistService,
 ) {
-
-    fun getArtistNames(): List<String> {
-        return songService.getSongs()
+    fun getArtistNames(): List<String> =
+        songService
+            .getSongs()
             .map { it.artist }
             .distinct()
             .sortedBy { it.lowercase() }
-    }
 
-    fun songsByArtist(artist: String): List<Song> {
-        return songService.getSongs().filter { it.artist.equals(artist, ignoreCase = true) }
-    }
+    fun songsByArtist(artist: String): List<Song> = songService.getSongs().filter { it.artist.equals(artist, ignoreCase = true) }
 
-    fun playlistCountForSong(songId: Int): Int {
-        return playlistService.getPlaylists().count { playlist ->
+    fun playlistCountForSong(songId: Int): Int =
+        playlistService.getPlaylists().count { playlist ->
             playlistService.getPlaylistSongIds(playlist.id).contains(songId)
         }
-    }
 
     fun earningsForSong(songId: Int): Int {
         val song = songService.findSongById(songId) ?: return 0
         return song.playCostCents * playlistCountForSong(songId)
     }
 
-    fun totalEarningsForArtist(artist: String): Int {
-        return songsByArtist(artist).sumOf { earningsForSong(it.id) }
-    }
+    fun totalEarningsForArtist(artist: String): Int = songsByArtist(artist).sumOf { earningsForSong(it.id) }
 
-    fun earningsForPlaylist(playlistId: Int): Int {
-        return playlistService.getPlaylistSongIds(playlistId).sumOf { songId ->
+    fun earningsForPlaylist(playlistId: Int): Int =
+        playlistService.getPlaylistSongIds(playlistId).sumOf { songId ->
             songService.findSongById(songId)?.playCostCents ?: 0
         }
-    }
 
-    fun songCountByArtistForPlaylist(playlistId: Int): Map<String, Int> {
-        return playlistService.getPlaylistSongIds(playlistId)
+    fun songCountByArtistForPlaylist(playlistId: Int): Map<String, Int> =
+        playlistService
+            .getPlaylistSongIds(playlistId)
             .mapNotNull { songService.findSongById(it) }
             .groupingBy { it.artist }
             .eachCount()
             .toSortedMap(String.CASE_INSENSITIVE_ORDER)
-    }
 
     fun earningsByArtistForPlaylist(playlistId: Int): Map<String, Int> {
         val earnings = linkedMapOf<String, Int>()

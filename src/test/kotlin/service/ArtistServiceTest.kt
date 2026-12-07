@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 class ArtistServiceTest {
-
     private lateinit var songService: SongService
     private lateinit var playlistService: PlaylistService
     private lateinit var artistService: ArtistService
@@ -45,7 +44,6 @@ class ArtistServiceTest {
 
     @Nested
     inner class Artists {
-
         @Test
         fun `artists are listed once and sorted`() {
             assertEquals(listOf("Aphex Twin", "Daft Punk"), artistService.getArtistNames())
@@ -70,7 +68,6 @@ class ArtistServiceTest {
 
     @Nested
     inner class SongEarnings {
-
         @Test
         fun `a song in two playlists earns its cost twice`() {
             assertEquals(50, artistService.earningsForSong(song1.id))
@@ -103,7 +100,6 @@ class ArtistServiceTest {
 
     @Nested
     inner class ArtistTotals {
-
         @Test
         fun `artist total adds up their songs`() {
             assertEquals(80, artistService.totalEarningsForArtist("Daft Punk"))
@@ -122,7 +118,6 @@ class ArtistServiceTest {
 
     @Nested
     inner class PlaylistEarnings {
-
         @Test
         fun `playlist earnings add up the play cost of its songs`() {
             assertEquals(55, artistService.earningsForPlaylist(playlist1.id))
@@ -146,7 +141,7 @@ class ArtistServiceTest {
             assertEquals(mapOf("Daft Punk" to 55), artistService.earningsByArtistForPlaylist(playlist1.id))
             assertEquals(
                 mapOf("Aphex Twin" to 15, "Daft Punk" to 25),
-                artistService.earningsByArtistForPlaylist(playlist2.id)
+                artistService.earningsByArtistForPlaylist(playlist2.id),
             )
         }
 
@@ -155,7 +150,7 @@ class ArtistServiceTest {
             assertEquals(mapOf("Daft Punk" to 2), artistService.songCountByArtistForPlaylist(playlist1.id))
             assertEquals(
                 mapOf("Aphex Twin" to 1, "Daft Punk" to 1),
-                artistService.songCountByArtistForPlaylist(playlist2.id)
+                artistService.songCountByArtistForPlaylist(playlist2.id),
             )
         }
     }
