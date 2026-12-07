@@ -94,6 +94,22 @@ fun readRating(current: Int? = null): Int? {
     }
 }
 
+fun readCostCents(current: Int? = null): Int {
+    while (true) {
+        val hint = current?.let { " [$it]" } ?: ""
+        print("Play cost in cents$hint: ")
+        val input = readln().trim()
+        if (input.isEmpty() && current != null) {
+            return current
+        }
+        val cents = input.toIntOrNull()
+        if (cents != null && cents in 0..100000) {
+            return cents
+        }
+        println("Error: cost must be between 0 and 100000 cents")
+    }
+}
+
 fun confirm(prompt: String): Boolean {
     while (true) {
         print("$prompt (y/n): ")

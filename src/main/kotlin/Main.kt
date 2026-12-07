@@ -1,7 +1,10 @@
+import model.Playlist
 import model.Song
 import model.SortField
+import service.PlaylistService
 import service.SongService
 import utils.confirm
+import utils.readCostCents
 import utils.readDuration
 import utils.readInt
 import utils.readNextInt
@@ -11,6 +14,7 @@ import utils.readStringOrKeep
 import utils.readYear
 
 val songService = SongService()
+val playlistService = PlaylistService()
 
 fun main() {
     runMenu()
@@ -22,6 +26,7 @@ fun mainMenu(): Int {
             |-_-_ Kotlify App -_-_ |
             |
             | 1. Songs             |
+            | 2. Playlists         |
             | 0. Exit              |
         """.trimIndent()
     )
@@ -32,6 +37,7 @@ fun runMenu() {
     while (true) {
         when (mainMenu()) {
             1 -> runSongMenu()
+            2 -> runPlaylistMenu()
             0 -> {
                 println("Thank you for using Kotlify. Goodbye!")
                 return
@@ -82,7 +88,8 @@ fun addSong() {
         genre = readString("Genre"),
         durationSeconds = readDuration(),
         releaseYear = readYear(),
-        rating = readRating() ?: 0
+        rating = readRating() ?: 0,
+        playCostCents = readCostCents()
     )
     songService.addSong(song)
     println("Added: ${song.title} by ${song.artist} (ID: ${song.id}).")
@@ -98,7 +105,8 @@ fun editSong() {
         genre = readStringOrKeep("Genre", song.genre),
         durationSeconds = readDuration(song.durationSeconds),
         releaseYear = readYear(song.releaseYear),
-        rating = readRating(song.rating) ?: song.rating
+        rating = readRating(song.rating) ?: song.rating,
+        playCostCents = readCostCents(song.playCostCents)
     )
     if (songService.updateSong(song.id, updated)) {
         println("Song updated")
@@ -111,6 +119,7 @@ fun deleteSong() {
     val song = pickSong("delete") ?: return
     if (confirm("Delete '${song.title}' by ${song.artist}?")) {
         songService.deleteSong(song.id)
+        playlistService.removeSongFromAllPlaylists(song.id)
         println("Song deleted")
     } else {
         println("Cancelled")
@@ -131,6 +140,7 @@ fun viewSong() {
             | Length:   ${song.durationFormatted()}
             | Released: ${song.releaseYear}
             | Rating:   ${song.ratingFormatted()}
+            | Cost:     ${song.costFormatted()}
         """.trimMargin()
     )
 }
@@ -181,14 +191,14 @@ fun printTable(songs: List<Song>) {
         return
     }
     println(
-        "%-4s %-24s %-18s %-18s %-10s %-6s %-5s %s".format(
-            "ID", "Title", "Artist", "Album", "Genre", "Length", "Year", "Rating"
+        "%-4s %-24s %-18s %-18s %-10s %-6s %-5s %-7s %s".format(
+            "ID", "Title", "Artist", "Album", "Genre", "Length", "Year", "Cost(c)", "Rating"
         )
     )
-    println("-".repeat(100))
+    println("-".repeat(108))
     songs.forEach {
         println(
-            "%-4d %-24s %-18s %-18s %-10s %-6s %-5d %s".format(
+            "%-4d %-24s %-18s %-18s %-10s %-6s %-5d %-7d %s".format(
                 it.id,
                 it.title.take(23),
                 it.artist.take(17),
@@ -196,8 +206,168 @@ fun printTable(songs: List<Song>) {
                 it.genre.take(9),
                 it.durationFormatted(),
                 it.releaseYear,
+                it.playCostCents,
                 it.ratingFormatted()
             )
         )
     }
+}
+
+fun playlistMenu(): Int {
+    print(
+        """
+            |                        |
+            |_-_- PLAYLISTS _-_-      |
+            |1. Add playlist         |
+            |2. Edit playlist        |
+            |3. Delete playlist      |
+            |4. View playlist        |
+            |5. List all playlists   |
+            |6. Add song to playlist |
+            |7. Remove song          |
+            |0. Back                 |
+        """.trimIndent()
+    )
+    return readNextInt("\nEnter Option: ")
+}
+
+fun runPlaylistMenu() {
+    while (true) {
+        when (playlistMenu()) {
+            1 -> addPlaylist()
+            2 -> editPlaylist()
+            3 -> deletePlaylist()
+            4 -> viewPlaylist()
+            5 -> printPlaylistTable(playlistService.getPlaylists())
+            6 -> addSongToPlaylist()
+            7 -> removeSongFromPlaylist()
+            0 -> return
+            else -> println("Invalid option")
+        }
+    }
+}
+
+fun addPlaylist() {
+    println("-_-_ Add Playlist -_-_")
+    val playlist = Playlist(
+        name = readString("Name"),
+        description = readString("Description")
+    )
+    playlistService.addPlaylist(playlist)
+    println("Added: ${playlist.name} (ID: ${playlist.id}).")
+}
+
+fun editPlaylist() {
+    val playlist = pickPlaylist("edit") ?: return
+    println("-_-_ Editing '${playlist.name}' (press Enter to keep a value) _-_-")
+    val updated = Playlist(
+        name = readStringOrKeep("Name", playlist.name),
+        description = readStringOrKeep("Description", playlist.description)
+    )
+    if (playlistService.updatePlaylist(playlist.id, updated)) {
+        println("Playlist updated")
+    } else {
+        println("Error: update failed")
+    }
+}
+
+fun deletePlaylist() {
+    val playlist = pickPlaylist("delete") ?: return
+    if (confirm("Delete '${playlist.name}'?")) {
+        playlistService.deletePlaylist(playlist.id)
+        println("Playlist deleted")
+    } else {
+        println("Cancelled")
+    }
+}
+
+fun viewPlaylist() {
+    val playlist = pickPlaylist("view") ?: return
+    val songs = songsInPlaylist(playlist.id)
+    println(
+        """
+            |-_-_ Playlist Details -_-_
+            |
+            | ID:          ${playlist.id}
+            | Name:        ${playlist.name}
+            | Description: ${playlist.description}
+            | Tracks:      ${songs.size}
+            | Total time:  ${formatTotalDuration(songs.sumOf { it.durationSeconds })}
+        """.trimMargin()
+    )
+    printTable(songs)
+}
+
+fun addSongToPlaylist() {
+    val playlist = pickPlaylist("add a song to") ?: return
+    val song = pickSong("add to '${playlist.name}'") ?: return
+    if (playlistService.addSongToPlaylist(playlist.id, song)) {
+        println("Added '${song.title}' to '${playlist.name}'")
+    } else {
+        println("Error: '${song.title}' is already in '${playlist.name}'")
+    }
+}
+
+fun removeSongFromPlaylist() {
+    val playlist = pickPlaylist("remove a song from") ?: return
+    val songs = songsInPlaylist(playlist.id)
+    if (songs.isEmpty()) {
+        println("'${playlist.name}' has no songs")
+        return
+    }
+    printTable(songs)
+    val id = readNextInt("Enter the ID of the song to remove: ")
+    if (playlistService.removeSongFromPlaylist(playlist.id, id)) {
+        println("Song removed from '${playlist.name}'")
+    } else {
+        println("Error: no song with ID $id in '${playlist.name}'")
+    }
+}
+
+fun pickPlaylist(action: String): Playlist? {
+    val playlists = playlistService.getPlaylists()
+    if (playlists.isEmpty()) {
+        println("No playlists yet. Add one first")
+        return null
+    }
+    printPlaylistTable(playlists)
+    val id = readNextInt("Enter the ID of the playlist to $action: ")
+    val playlist = playlistService.findPlaylistById(id)
+    if (playlist == null) {
+        println("Error: no playlist with ID $id")
+    }
+    return playlist
+}
+
+fun songsInPlaylist(playlistId: Int): List<Song> {
+    return playlistService.getPlaylistSongIds(playlistId).mapNotNull { songService.findSongById(it) }
+}
+
+fun printPlaylistTable(playlists: List<Playlist>) {
+    if (playlists.isEmpty()) {
+        println("No playlists to display")
+        return
+    }
+    println("%-4s %-22s %-30s %-7s %s".format("ID", "Name", "Description", "Tracks", "Time"))
+    println("-".repeat(78))
+    playlists.forEach {
+        val songs = songsInPlaylist(it.id)
+        println(
+            "%-4d %-22s %-30s %-7d %s".format(
+                it.id,
+                it.name.take(21),
+                it.description.take(29),
+                songs.size,
+                formatTotalDuration(songs.sumOf { song -> song.durationSeconds })
+            )
+        )
+    }
+}
+
+fun formatTotalDuration(seconds: Int): String {
+    val hours = seconds / 3600
+    val minutes = (seconds % 3600) / 60
+    val secs = seconds % 60
+    return if (hours > 0) "%d:%02d:%02d".format(hours, minutes, secs)
+    else "%d:%02d".format(minutes, secs)
 }
