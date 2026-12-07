@@ -1,6 +1,7 @@
 import model.Playlist
 import model.Song
 import model.SortField
+import service.ArtistService
 import service.PlaylistService
 import service.SongService
 import utils.confirm
@@ -15,6 +16,7 @@ import utils.readYear
 
 val songService = SongService()
 val playlistService = PlaylistService()
+val artistService = ArtistService(songService, playlistService)
 
 fun main() {
     runMenu()
@@ -27,6 +29,7 @@ fun mainMenu(): Int {
             |
             | 1. Songs             |
             | 2. Playlists         |
+            | 3. Artists           |
             | 0. Exit              |
         """.trimIndent()
     )
@@ -38,6 +41,7 @@ fun runMenu() {
         when (mainMenu()) {
             1 -> runSongMenu()
             2 -> runPlaylistMenu()
+            3 -> runArtistMenu()
             0 -> {
                 println("Thank you for using Kotlify. Goodbye!")
                 return
@@ -371,3 +375,112 @@ fun formatTotalDuration(seconds: Int): String {
     return if (hours > 0) "%d:%02d:%02d".format(hours, minutes, secs)
     else "%d:%02d".format(minutes, secs)
 }
+
+fun artistMenu(): Int {
+    print(
+        """
+            |                        |
+            |_-_- ARTISTS _-_-        |
+            |1. List artists          |
+            |2. View artist earnings  |
+            |3. View playlist earnings|
+            |0. Back                  |
+        """.trimIndent()
+    )
+    return readNextInt("\nEnter Option: ")
+}
+
+fun runArtistMenu() {
+    while (true) {
+        when (artistMenu()) {
+            1 -> listArtists()
+            2 -> viewArtistEarnings()
+            3 -> viewPlaylistEarnings()
+            0 -> return
+            else -> println("Invalid option")
+        }
+    }
+}
+
+fun listArtists() {
+    val artists = artistService.getArtistNames()
+    if (artists.isEmpty()) {
+        println("No artists yet. Add a song first")
+        return
+    }
+    println("%-24s %-6s %s".format("Artist", "Songs", "Earnings"))
+    println("-".repeat(56))
+    var total = 0
+    artists.forEach { artist ->
+        val songs = artistService.songsByArtist(artist)
+        val earnings = artistService.totalEarningsForArtist(artist)
+        total += earnings
+        println("%-24s %-6d %s".format(artist.take(23), songs.size, formatEarnings(earnings)))
+    }
+    println("-".repeat(56))
+    println("%-24s %-6s %s".format("Total", "", formatEarnings(total)))
+}
+
+fun viewArtistEarnings() {
+    val artist = pickArtist("view earnings for") ?: return
+    val songs = artistService.songsByArtist(artist)
+    println(
+        """
+            |-_-_ Artist Earnings -_-_
+            |
+            | Artist: $artist
+            | Songs:  ${songs.size}
+            | Total:  ${formatEarnings(artistService.totalEarningsForArtist(artist))}
+        """.trimMargin()
+    )
+    println("%-4s %-24s %-8s %-12s %s".format("ID", "Title", "Cost(c)", "Playlists", "Earned(c)"))
+    println("-".repeat(72))
+    songs.forEach { song ->
+        println(
+            "%-4d %-24s %-8d %-12d %d".format(
+                song.id,
+                song.title.take(23),
+                song.playCostCents,
+                artistService.playlistCountForSong(song.id),
+                artistService.earningsForSong(song.id)
+            )
+        )
+    }
+}
+
+fun viewPlaylistEarnings() {
+    val playlist = pickPlaylist("view earnings for") ?: return
+    val songs = songsInPlaylist(playlist.id)
+    println(
+        """
+            |-_-_ Playlist Earnings -_-_
+            |
+            | Playlist: ${playlist.name}
+            | Tracks:   ${songs.size}
+            | Total:    ${formatEarnings(artistService.earningsForPlaylist(playlist.id))}
+        """.trimMargin()
+    )
+    if (songs.isEmpty()) return
+    val counts = artistService.songCountByArtistForPlaylist(playlist.id)
+    val earnings = artistService.earningsByArtistForPlaylist(playlist.id)
+    println("%-24s %-6s %s".format("Artist", "Songs", "Earnings"))
+    println("-".repeat(50))
+    earnings.forEach { (artist, cents) ->
+        println("%-24s %-6d %s".format(artist.take(23), counts[artist] ?: 0, formatEarnings(cents)))
+    }
+}
+
+fun pickArtist(action: String): String? {
+    val artists = artistService.getArtistNames()
+    if (artists.isEmpty()) {
+        println("No artists yet. Add a song first")
+        return null
+    }
+    artists.forEachIndexed { index, artist ->
+        println("%d. %s".format(index + 1, artist))
+    }
+    val choice = readInt("Enter the number of the artist to $action", 1..artists.size)
+    return artists[choice - 1]
+}
+
+fun formatEarnings(cents: Int): String = "%,d cents".format(cents)
